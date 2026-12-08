@@ -23,11 +23,13 @@ lists the exemptions.
 ## Quick start
 
 You need Go (the version in `go.mod`), `make` and, for end-to-end tests, Docker and kind.
+The unit tests also need the Kubebuilder test binaries in `/usr/local/kubebuilder`; the
+"Install Kubebuilder" step in [unit-test.yml](./.github/workflows/unit-test.yml) shows how CI gets them.
 
 ```bash
 make test        # unit tests (CI runs this)
 make lint        # golangci-lint (CI runs this)
-make reviewable  # format, generate and check for drift (CI runs this)
+make reviewable  # generate, format, vet, lint and tidy; commit what it changes (CI runs this)
 ```
 
 To run the controller against a cluster and provision a real cloud resource, see the [development guide](./docs/development.md).

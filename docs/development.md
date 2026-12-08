@@ -48,7 +48,7 @@ go run ./main.go
 I0227 12:15:32.890376   38818 request.go:668] Waited for 1.001811845s due to client-side throttling, not priority and fairness, request: GET:https://47.242.126.78:6443/apis/apigatewayv2.aws.crossplane.io/v1alpha1?timeout=32s
 ```
 
-## An development example for Cloud Resources Management
+## A development example for Cloud Resources Management
 
 Let's take Alibaba Cloud as an example.
 
@@ -63,6 +63,11 @@ If you'd like to use Alicloud Security Token Service, also export `ALICLOUD_SECU
 $ export ALICLOUD_SECURITY_TOKEN=zzz
 ```
 
+> **Warning:** `make alibaba` prints the `alibaba-credentials` recipe as it runs it,
+> with your access key and secret filled in. Run it where the terminal output is
+> not recorded or shared (no screen sharing, CI logs or session recordings), or
+> create the `alibaba-account-creds` secret yourself as that Makefile target does.
+
 ```
 $ make alibaba
 ```
@@ -73,16 +78,16 @@ Apply [OSS Terraform Configuration](../examples/alibaba/oss/configuration_hcl_bu
 
 ```shell
 $ kubectl get configuration.terraform.core.oam.dev
-NAME         AGE
-alibaba-oss   1h
+NAME                     AGE
+alibaba-oss-bucket-hcl   1h
 
-$ kubectl get configuration.terraform.core.oam.dev alibaba-oss -o yaml
+$ kubectl get configuration.terraform.core.oam.dev alibaba-oss-bucket-hcl -o yaml
 apiVersion: terraform.core.oam.dev/v1beta1
 kind: Configuration
 metadata:
   annotations:
     kubectl.kubernetes.io/last-applied-configuration: |
-      {"apiVersion":"terraform.core.oam.dev/v1beta1","kind":"Configuration","metadata":{"annotations":{},"name":"alibaba-oss","namespace":"default"},"spec":{"JSON":"{\n  \"resource\": {\n    \"alicloud_oss_bucket\": {\n      \"bucket-acl\": {\n        \"bucket\": \"${var.bucket}\",\n        \"acl\": \"${var.acl}\"\n      }\n    }\n  },\n  \"output\": {\n    \"BUCKET_NAME\": {\n      \"value\": \"${alicloud_oss_bucket.bucket-acl.bucket}.${alicloud_oss_bucket.bucket-acl.extranet_endpoint}\"\n    }\n  },\n  \"variable\": {\n    \"bucket\": {\n      \"default\": \"poc\"\n    },\n    \"acl\": {\n      \"default\": \"private\"\n    }\n  }\n}\n","variable":{"acl":"private","bucket":"vela-website"},"writeConnectionSecretToRef":{"name":"oss-conn","namespace":"default"}}}
+      {"apiVersion":"terraform.core.oam.dev/v1beta1","kind":"Configuration","metadata":{"annotations":{},"name":"alibaba-oss-bucket-hcl","namespace":"default"},"spec":{"JSON":"{\n  \"resource\": {\n    \"alicloud_oss_bucket\": {\n      \"bucket-acl\": {\n        \"bucket\": \"${var.bucket}\",\n        \"acl\": \"${var.acl}\"\n      }\n    }\n  },\n  \"output\": {\n    \"BUCKET_NAME\": {\n      \"value\": \"${alicloud_oss_bucket.bucket-acl.bucket}.${alicloud_oss_bucket.bucket-acl.extranet_endpoint}\"\n    }\n  },\n  \"variable\": {\n    \"bucket\": {\n      \"default\": \"poc\"\n    },\n    \"acl\": {\n      \"default\": \"private\"\n    }\n  }\n}\n","variable":{"acl":"private","bucket":"vela-website"},"writeConnectionSecretToRef":{"name":"oss-conn","namespace":"default"}}}
   creationTimestamp: "2021-04-02T08:17:08Z"
   generation: 2
 spec:
@@ -128,7 +133,7 @@ Change the OSS ACL to `public-read`.
 apiVersion: terraform.core.oam.dev/v1beta1
 kind: Configuration
 metadata:
-  name: alibaba-oss
+  name: alibaba-oss-bucket-hcl
 spec:
     ...
 
@@ -140,11 +145,11 @@ spec:
 
 ### Delete Configuration
 
-Delete the configuration will destroy the OSS cloud resource.
+Deleting the configuration destroys the OSS cloud resource.
 
 ```shell
-$ kubectl delete configuration.terraform.core.oam.dev alibaba-oss
-configuration.terraform.core.oam.dev "alibaba-oss" deleted
+$ kubectl delete configuration.terraform.core.oam.dev alibaba-oss-bucket-hcl
+configuration.terraform.core.oam.dev "alibaba-oss-bucket-hcl" deleted
 
 $ ossutil ls oss://
 Bucket Number is: 0
