@@ -20,7 +20,7 @@ COPY controllers/ controllers/
 RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} GO111MODULE=on go build -a -o manager main.go
 
 # Pinned Alpine runtime: its CA bundle is the trust store the manager uses
-FROM alpine:3.24@sha256:3f4d6b32e26703c6082839234f43769d5046b3ac7c910033911d1e71d8cd630a
+FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 WORKDIR /
 COPY --from=builder /workspace/manager .
 #USER nonroot:nonroot
